@@ -81,7 +81,22 @@ final class LinkHeaderTest extends TestCase
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Test setup, WP_Filesystem is not loaded.
             \mkdir($database, 0777, true);
         }
-        \copy("{$rootDir}/tmp/wordpress/wp-content/database/.ht.sqlite", "{$database}/.ht.sqlite");
+        // The SQLite drop-in gives its path in DB_PATH: a directory with a random name, since version 3.1 of the plugin.
+        $source = \defined('DB_PATH') ? \constant('DB_PATH') : null;
+        $this->assertIsString($source, 'WordPress runs on SQLite');
+        // With the write-ahead log: this process keeps the database open, so what it wrote last may only be there. A log
+        // left by an earlier request belongs to the copy it replaces.
+        foreach (['', '-wal', '-shm'] as $suffix) {
+            if (\is_file("{$database}/.ht.sqlite{$suffix}")) {
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Test setup, as for mkdir() above.
+                \unlink("{$database}/.ht.sqlite{$suffix}");
+            }
+        }
+        foreach (['', '-wal'] as $suffix) {
+            if (\is_file($source . $suffix)) {
+                \copy($source . $suffix, "{$database}/.ht.sqlite{$suffix}");
+            }
+        }
 
         $coverage = CodeCoverage::instance();
         $coverageFile = "{$rootDir}/tmp/http-cli/coverage";
