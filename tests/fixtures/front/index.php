@@ -41,7 +41,7 @@ if ($coverageFile !== null) {
 }
 
 // A copy of the test database, made by the test, so the request cannot lock or change it.
-\define('DB_DIR', "{$rootDir}/tmp/http-cli/database/");
+\define('DB_PATH', "{$rootDir}/tmp/http-cli/database/.ht.sqlite");
 \define('DISABLE_WP_CRON', true);
 \define('WP_USE_THEMES', true);
 
